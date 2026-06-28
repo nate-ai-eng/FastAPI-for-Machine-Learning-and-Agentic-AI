@@ -1,103 +1,91 @@
-# FASTAPI for AI & ML Projects 🚀
+# FastAPI for AI & ML Projects
 
-This repository is a practical playground and professional archive for building and deploying APIs using **FastAPI**, with a special focus on integrating **Machine Learning (ML)**, **Deep Learning (DL)**, and **Large Language Models (LLMs)**.
+A learning repository for building and deploying APIs with **FastAPI**, covering REST design, database integration, authentication, testing, and ML model serving.
 
----
+## Overview
 
-## 🔥 Why This Repository?
-As modern AI systems increasingly require robust and scalable deployment, this repo is a hands-on learning and development space to:
+This repo is organized as progressive modules—from Python fundamentals through production-style FastAPI applications. Each top-level folder is a self-contained lesson or mini-project.
 
-- Design RESTful APIs for web and database interactions.
-- Build and serve AI/ML/DL/LLM models through FastAPI.
-- Practice production-level API standards and design patterns.
+| Module | Topic |
+|--------|-------|
+| `01-CRUD-Practice-CampusX` | Basic CRUD with FastAPI |
+| `03-Basics-ml-Project-with-Docker` | ML prediction API + Docker |
+| `05-End-To-End-FastAPI-SqlModel-ORM-PG4` | SQLModel, PostgreSQL, JWT auth |
+| `06-Alembic-All-You-Need` | Database migrations |
+| `07-PyTest` | API and unit testing |
+| `08-End-To-End-Productions-Projects` | Full-stack project examples |
+| `09-Redis-All-You-Need` | Caching with Redis |
 
----
+The most complete reference implementation lives in:
 
-## 📌 Goals
-- ✅ Practice building RESTful APIs using FastAPI.
-- ✅ Integrate databases (e.g., PostgreSQL, MongoDB).
-- 🔄 Deploy ML models (scikit-learn, XGBoost, etc.) with FastAPI.
-- 🔄 Serve DL models (TensorFlow, PyTorch).
-- 🔄 Deploy LLMs with LangChain, HuggingFace, or Groq API.
-- ✅ Implement Pydantic models for request validation.
-- 🔄 Add authentication (JWT, OAuth2).
-- 🔄 Write test cases using pytest.
+`05-End-To-End-FastAPI-SqlModel-ORM-PG4/03-CRUD-With-PG_db/`
 
----
+## Tech Stack
 
-## 🧰 Tech Stack
+- **FastAPI** — API framework
+- **Uvicorn** — ASGI server
+- **SQLModel / SQLAlchemy** — ORM
+- **PostgreSQL** — Primary database
+- **Pydantic** — Request/response validation
+- **PyJWT / Passlib** — Authentication
+- **Pytest** — Testing
+- **Docker** — Containerization (selected modules)
+- **scikit-learn, pandas** — ML examples
 
-- **FastAPI** – Web framework
-- **Uvicorn** – ASGI server
-- **SQLAlchemy** – ORM (for SQL-based projects)
-- **MongoDB / PostgreSQL** – Databases
-- **Pydantic** – Data validation
-- **Docker** – Containerization (future integration)
-- **PyTorch / TensorFlow / Scikit-Learn** – AI/ML/DL libraries
-- **LangChain / HuggingFace** – LLM integrations
+## Getting Started
 
----
+### 1. Clone the repository
 
-## 🚀 Getting Started
-
-### 1. Clone the Repository
 ```bash
-git https://github.com/MDalamin5/FastAPI-for-Machine-Learning-and-Agentic-Ai.git
+git clone https://github.com/nate-ai/FastAPI-for-Machine-Learning-and-Agentic-Ai.git
+cd FastAPI-for-Machine-Learning-and-Agentic-Ai
 ```
 
-### 2. Create and Activate Virtual Environment
+### 2. Create a virtual environment
+
 ```bash
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
 ```
 
-### 3. Install Dependencies
+### 3. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run the FastAPI App
+### 4. Run the book + auth API
+
 ```bash
-uvicorn main:app --reload
+cd 05-End-To-End-FastAPI-SqlModel-ORM-PG4/03-CRUD-With-PG_db
+cp .env.example .env   # then edit with your database credentials
+uvicorn src:app --reload
 ```
 
-Visit `http://127.0.0.1:8000/docs` for the Swagger UI.
+Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the interactive API docs.
 
----
+## Testing
 
-## 📄 Example Use Cases
-- User authentication system (JWT based)
-- Prediction API for housing price model
-- Image classification using DL models
-- Chatbot with LangChain and vector stores
-- AI Tutor API for math or science
-
----
-
-## 🧪 Testing
 ```bash
-pytest tests/
+pytest 07-PyTest/
 ```
 
----
+Individual modules may include their own tests or runnable scripts—check each folder's contents.
 
-## 📚 Learning Resources
+## Learning Resources
+
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [Full Stack FastAPI PostgreSQL](https://github.com/tiangolo/full-stack-fastapi-postgresql)
 - [Deployment with Docker & FastAPI](https://testdriven.io/blog/fastapi-docker/)
 - [LangChain Documentation](https://docs.langchain.com/)
 
----
+## Author
 
-## 👨‍💻 Author
-**Al-Amin** – [GitHub](https://github.com/mdalamin5) | [LinkedIn](https://www.linkedin.com/in/mdalamin5)
+***Al-Nate*** — [GitHub](https://github.com/nate-ai) · [LinkedIn](https://www.linkedin.com/in/nate-ai)
 
----
+## License
 
-## 📜 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🌟 Contribute & Star
-If you find this repo useful or inspiring, feel free to **star** ⭐ the project and **contribute** with ideas, code, or improvements!
+MIT — see [LICENSE](LICENSE).

@@ -1,12 +1,13 @@
-from pydantic_settings import BaseSettings
-from dotenv import load_dotenv
 from urllib.parse import quote_plus
 
-# Load the .env file
+from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 load_dotenv()
 
+
 class Settings(BaseSettings):
-    """Manages Postgres database settings."""
+    """Application settings loaded from environment variables."""
 
     DB_USER: str
     DB_PASSWORD: str
@@ -16,19 +17,15 @@ class Settings(BaseSettings):
     JWT_SECRET: str
     JWT_ALGORITHM: str
 
+    model_config = SettingsConfigDict(case_sensitive=True, env_file=".env")
+
     @property
     def DATABASE_URL(self) -> str:
-        # Encode password to handle special characters
         encoded_password = quote_plus(self.DB_PASSWORD)
-        return f"postgresql+asyncpg://{self.DB_USER}:{encoded_password}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        return (
+            f"postgresql+asyncpg://{self.DB_USER}:{encoded_password}"
+            f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
+        )
 
-    class Config:
-        case_sensitive = True
-        env_file = ".env"
 
-
-# Instantiate settings
 settings = Settings()
-
-if __name__ == "__main__":
-    print(settings.DATABASE_URL)

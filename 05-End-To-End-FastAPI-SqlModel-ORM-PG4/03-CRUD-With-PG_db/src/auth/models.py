@@ -1,26 +1,8 @@
-from sqlmodel import SQLModel, Field
 import uuid
 from datetime import datetime
-from sqlmodel import Column
-import sqlalchemy.dialects.postgresql as pg
 
+from sqlmodel import Field, SQLModel
 
-
-"""
-class User:
-    uid: uuid.UUID
-    username: str
-    email: str
-    first_name: 
-    last_name: str
-    is_verified: bool = false
-    created_at: datetime
-    updated_at: datetime
-"""
-
-from sqlmodel import SQLModel, Field
-import uuid
-from datetime import datetime
 
 class User(SQLModel, table=True):
     __tablename__ = "users"
@@ -29,19 +11,16 @@ class User(SQLModel, table=True):
         default_factory=uuid.uuid4,
         primary_key=True,
         index=True,
-        nullable=False
+        nullable=False,
     )
-
     username: str
     email: str
     first_name: str
     last_name: str
     is_verified: bool = Field(default=False)
-
-    password_hash: str  # don’t exclude here → exclude in schema, not in model
-
+    password_hash: str
     created_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)
     update_at: datetime = Field(default_factory=datetime.utcnow, nullable=False)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<User {self.username}>"

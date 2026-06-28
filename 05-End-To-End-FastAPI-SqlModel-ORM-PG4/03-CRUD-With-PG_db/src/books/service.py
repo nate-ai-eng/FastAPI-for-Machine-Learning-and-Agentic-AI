@@ -1,68 +1,55 @@
-from sqlalchemy.ext.asyncio.session import AsyncSession
-from sqlalchemy import select, desc
-from src.books.models import Book
-from src.books.schemas import UpdateBook, BookCreateModel
 from datetime import datetime
 
-class BookService():
-    async def get_all_book(self, session: AsyncSession):
-        stmt = select(Book).order_by(desc(Book.created_at))
+from sqlalchemy import desc, select
+from sqlalchemy.ext.asyncio.session import AsyncSession
 
-        ## ----> Source of the Lesion its not working... <-----
-        # result = await session.exec(stmt)
-        # return result.all()
+from src.books.models import Book
+from src.books.schemas import BookCreateModel, UpdateBook
+
+
+class BookService:
+    async def get_all_books(self, session: AsyncSession) -> list[Book]:
+        stmt = select(Book).order_by(desc(Book.created_at))
         result = await session.execute(stmt)
         return result.scalars().all()
 
-    async def get_book(self, book_uid: str, session: AsyncSession):
+    async def get_book(self, book_uid: str, session: AsyncSession) -> Book | None:
         stmt = select(Book).where(Book.uid == book_uid)
         result = await session.execute(stmt)
         return result.scalars().first()
-        # result = await session.execute(stmt)
-        # for hero in result:
-        #     print(hero)
-        #     return hero
 
     async def create_book(
         self, book_data: BookCreateModel, session: AsyncSession
-    ):
+    ) -> Book:
         book_data_dict = book_data.model_dump()
-
         new_book = Book(**book_data_dict)
-
         new_book.publish_date = datetime.strptime(
             book_data_dict["publish_date"], "%Y-%m-%d"
-        )
-
-        # new_book.user_uid = user_uid
-
+        ).date()
         session.add(new_book)
-
         await session.commit()
-        # await session.close()
-
+        await session.refresh(new_book)
         return new_book
 
-    async def update_book(self, book_uid: str, update_data: UpdateBook, session: AsyncSession):
-        stmt = select(Book).where(Book.uid == book_uid)
-        result = await session.execute(stmt)
-        book_to_update = result.scalars().first()
+    async def update_book(
+        self, book_uid: str, update_data: UpdateBook, session: AsyncSession
+    ) -> Book | None:
+        book_to_update = await self.get_book(book_uid, session)
+        if book_to_update is None:
+            return None
 
-        if book_to_update:
-            for k, v in update_data.model_dump().items():
-                setattr(book_to_update, k, v)
-            await session.commit()
-            await session.refresh(book_to_update)
-            return book_to_update
-        return None
+        for key, value in update_data.model_dump(exclude_unset=True).items():
+            setattr(book_to_update, key, value)
 
-    async def delete_book(self, book_uid: str, session: AsyncSession):
-        stmt = select(Book).where(Book.uid == book_uid)
-        result = await session.execute(stmt)
-        book_to_delete = result.scalars().first()
+        await session.commit()
+        await session.refresh(book_to_update)
+        return book_to_update
 
-        if book_to_delete:
-            await session.delete(book_to_delete)
-            await session.commit()
-            return {}
-        return None
+    async def delete_book(self, book_uid: str, session: AsyncSession) -> dict | None:
+        book_to_delete = await self.get_book(book_uid, session)
+        if book_to_delete is None:
+            return None
+
+        await session.delete(book_to_delete)
+        await session.commit()
+        return {}

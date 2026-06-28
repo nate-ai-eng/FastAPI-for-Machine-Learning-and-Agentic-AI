@@ -73,8 +73,17 @@ urllib3==2.4.0
 uvicorn==0.34.2
 watchdog==6.0.0
 wcwidth==0.2.13
-alembic
-passlib
-pyjwt
-pytest
-pytest-mock
+# FastAPI stack
+sqlmodel>=0.0.22
+asyncpg>=0.30.0
+pydantic-settings>=2.9.0
+python-dotenv>=1.1.0
+alembic>=1.16.0
+passlib[bcrypt]>=1.7.4
+PyJWT>=2.10.0
+aioredis>=2.0.0
+
+# Testing
+pytest>=8.3.0
+pytest-mock>=3.14.0
+httpx>=0.28.0

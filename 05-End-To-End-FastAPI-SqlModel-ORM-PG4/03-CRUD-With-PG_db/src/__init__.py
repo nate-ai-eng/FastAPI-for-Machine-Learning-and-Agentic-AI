@@ -1,26 +1,31 @@
-from fastapi import FastAPI
-from src.books.routes import book_router
-from src.auth.routes import auth_router
+import logging
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from src.auth.routes import auth_router
+from src.books.routes import book_router
 from src.db.main import init_db
 
+logger = logging.getLogger(__name__)
+
+VERSION = "v1"
+
+
 @asynccontextmanager
-async def life_span(app: FastAPI):
-    print("Server is Started......")
+async def lifespan(app: FastAPI):
+    logger.info("Starting application")
     await init_db()
     yield
+    logger.info("Shutting down application")
 
-    print("Server is stopped")
-
-version = "v1"
 
 app = FastAPI(
-    title="Advanced Api Building Using Router Process.",
-    version=version,
-    lifespan = life_span,
-    description="Design REST API for book review web Service."
+    title="Book Review API",
+    version=VERSION,
+    lifespan=lifespan,
+    description="REST API for book management with JWT authentication.",
 )
 
-app.include_router(book_router, prefix=f"/api/{version}/books", tags=["books"]) # this prefix will be add every router as link: "/books/{other value in the define in router app}"
-
-app.include_router(auth_router, prefix=f"/api/{version}/auth", tags=["auth"])
+app.include_router(book_router, prefix=f"/api/{VERSION}/books", tags=["books"])
+app.include_router(auth_router, prefix=f"/api/{VERSION}/auth", tags=["auth"])
