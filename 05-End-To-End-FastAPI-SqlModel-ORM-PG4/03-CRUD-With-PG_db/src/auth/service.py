@@ -1,3 +1,5 @@
+import uuid
+
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -7,6 +9,11 @@ from .utils import generate_password_hash
 
 
 class UserService:
+    async def get_user_by_uid(self, uid: str, session: AsyncSession) -> User | None:
+        stmt = select(User).where(User.uid == uuid.UUID(uid))
+        result = await session.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def get_user_by_email(self, email: str, session: AsyncSession) -> User | None:
         stmt = select(User).where(User.email == email)
         result = await session.execute(stmt)

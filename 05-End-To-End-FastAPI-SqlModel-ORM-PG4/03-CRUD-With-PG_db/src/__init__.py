@@ -27,5 +27,20 @@ app = FastAPI(
     description="REST API for book management with JWT authentication.",
 )
 
+
+@app.get("/", tags=["system"])
+def root():
+    return {
+        "name": "Book Review API",
+        "version": VERSION,
+        "docs": "/docs",
+    }
+
+
+@app.get("/health", tags=["system"])
+def health_check():
+    return {"status": "ok"}
+
+
 app.include_router(book_router, prefix=f"/api/{VERSION}/books", tags=["books"])
 app.include_router(auth_router, prefix=f"/api/{VERSION}/auth", tags=["auth"])

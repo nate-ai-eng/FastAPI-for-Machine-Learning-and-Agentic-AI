@@ -67,6 +67,17 @@ uvicorn src:app --reload
 
 Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the interactive API docs.
 
+### Reference API endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Health check |
+| `POST` | `/api/v1/auth/signup` | Register a user |
+| `POST` | `/api/v1/auth/login` | Login and receive JWT tokens |
+| `GET` | `/api/v1/auth/me` | Current user profile (Bearer token) |
+| `GET` | `/api/v1/auth/refresh_token` | Issue a new access token |
+| `GET` | `/api/v1/books/all?skip=0&limit=20&title=` | List books (paginated, optional title search) |
+
 ## Testing
 
 ```bash

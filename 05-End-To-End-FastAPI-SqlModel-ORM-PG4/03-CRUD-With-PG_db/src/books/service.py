@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio.session import AsyncSession
 
 from src.books.models import Book
@@ -8,10 +8,24 @@ from src.books.schemas import BookCreateModel, UpdateBook
 
 
 class BookService:
-    async def get_all_books(self, session: AsyncSession) -> list[Book]:
-        stmt = select(Book).order_by(desc(Book.created_at))
+    async def get_books(
+        self,
+        session: AsyncSession,
+        *,
+        skip: int = 0,
+        limit: int = 20,
+        title: str | None = None,
+    ) -> tuple[list[Book], int]:
+        stmt = select(Book)
+        if title:
+            stmt = stmt.where(Book.title.ilike(f"%{title}%"))
+
+        count_stmt = select(func.count()).select_from(stmt.subquery())
+        total = (await session.execute(count_stmt)).scalar_one()
+
+        stmt = stmt.order_by(desc(Book.created_at)).offset(skip).limit(limit)
         result = await session.execute(stmt)
-        return result.scalars().all()
+        return result.scalars().all(), total
 
     async def get_book(self, book_uid: str, session: AsyncSession) -> Book | None:
         stmt = select(Book).where(Book.uid == book_uid)

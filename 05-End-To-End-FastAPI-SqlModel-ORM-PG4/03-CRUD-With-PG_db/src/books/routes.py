@@ -1,6 +1,4 @@
-from typing import List
-
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from fastapi.exceptions import HTTPException
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -8,7 +6,7 @@ from src.auth.dependencies import AccessTokenBearer
 from src.db.main import get_session
 
 from .models import Book
-from .schemas import BookCreateModel, BookSchema, UpdateBook
+from .schemas import BookCreateModel, BookSchema, PaginatedBooks, UpdateBook
 from .service import BookService
 
 book_router = APIRouter()
@@ -21,12 +19,18 @@ def home():
     return {"message": "Welcome to the Book Review API"}
 
 
-@book_router.get("/all", response_model=List[Book])
+@book_router.get("/all", response_model=PaginatedBooks)
 async def get_all_books(
     session: AsyncSession = Depends(get_session),
     _user_details: dict = Depends(access_token_bearer),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    title: str | None = Query(default=None, min_length=1),
 ):
-    return await book_service.get_all_books(session)
+    books, total = await book_service.get_books(
+        session, skip=skip, limit=limit, title=title
+    )
+    return PaginatedBooks(items=books, total=total, skip=skip, limit=limit)
 
 
 @book_router.post("/", status_code=status.HTTP_201_CREATED, response_model=Book)

@@ -27,3 +27,10 @@ class UserModel(BaseModel):
 class UserLoginModel(BaseModel):
     email: str = Field(max_length=40)
     password: str = Field(min_length=6)
+
+
+class TokenResponse(BaseModel):
+    message: str
+    access_token: str
+    refresh_token: str
+    user: dict

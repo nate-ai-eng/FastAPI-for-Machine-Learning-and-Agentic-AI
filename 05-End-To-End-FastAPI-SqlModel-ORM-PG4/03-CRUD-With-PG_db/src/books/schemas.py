@@ -31,3 +31,10 @@ class UpdateBook(BaseModel):
     publisher: str | None = None
     page_count: int | None = None
     language: str | None = None
+
+
+class PaginatedBooks(BaseModel):
+    items: list[BookSchema]
+    total: int
+    skip: int
+    limit: int
